@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contract Drafter & Reviewer (Multi-Page)</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Noto+Sans+Thai:wght@100..900&display=swap');
+        body {
+            font-family: 'Noto Sans Thai', 'Inter', sans-serif;
+            /* Enhanced background: Radial gradient for depth and modern feel */
+            background-color: #e0f2f7; /* Light cyan-blue as base */
+            background-image: radial-gradient(#d3e8ee 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .file-upload-label {
+            cursor: pointer;
+        }
+        /* Custom styles for professional output box */
+        #outputContainer {
+            border: 1px solid #cce7f0; /* Softer border color */
+            background-color: #ffffff;
+            line-height: 1.6;
+        }
+        .pro-shadow {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .main-card-bg {
+            /* Changed from radial-gradient to solid white for main card for cleaner look */
+            background-color: #ffffff; 
+        }
+        /* Style for auth error messages */
+        .auth-error {
+            color: #ef4444;
+            background-color: #fee2e2;
+            padding: 8px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            border: 1px solid #fca5a5;
+        }
+        /* Image preview styles */
+        .image-preview-container {
+            margin-top: 10px;
+            max-width: 100%;
+            overflow: hidden;
+        }
+
+        /* Active navigation button style */
+        .nav-btn.active-nav {
+            background-color: #e0f2fe; /* Light blue background for active */
+            color: #1e40af; /* Darker blue text for active */
+            font-weight: 700; /* Bold text for active */
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06); /* Inner shadow for depth */
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8 flex flex-col items-center">
+
+    <header class="w-full max-w-4xl text-center mb-6 p-4">
+        <h1 class="text-4xl font-extrabold text-gray-800 tracking-tight">
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-700 to-indigo-800">
+                ผู้ช่วยสัญญา AI
+            </span>
+        </h1>
+        <p class="text-gray-500 text-lg">
+            เครื่องมือช่วยร่างและตรวจสอบสัญญาทางกฎหมาย
+        </p>
+        
+        <nav class="mt-4 flex justify-center space-x-2 sm:space-x-4">
+            <button onclick="showPage('menu')" class="nav-btn text-base font-semibold py-2 px-4 rounded-full transition duration-150 hover:bg-gray-100 text-gray-700 active-nav">
+                หน้าแรก
+            </button>
+            <button onclick="showPage('draft')" class="nav-btn text-base font-semibold py-2 px-4 rounded-full transition duration-150 hover:bg-gray-100 text-gray-700">
+                ร่างสัญญา
+            </button>
+            <button onclick="showPage('review')" class="nav-btn text-base font-semibold py-2 px-4 rounded-full transition duration-150 hover:bg-gray-100 text-gray-700">
+                ตรวจสอบ
+            </button>
+            <button onclick="showPage('history')" class="nav-btn text-base font-semibold py-2 px-4 rounded-full transition duration-150 hover:bg-gray-100 text-gray-700">
+                ประวัติ
+            </button>
+            
+            <button id="authButton" onclick="showPage('account')" class="nav-btn text-base font-semibold py-2 px-4 rounded-full transition duration-150 hover:bg-gray-100 text-gray-700">
+                บัญชี
+            </button>
+        </nav>
+        <p id="userIdDisplay" class="text-sm font-normal text-gray-400 mt-2">(UserID: โหลด...)</p>
+    </header>
+
+    <main class="w-full max-w-4xl bg-white p-6 sm:p-8 rounded-3xl shadow-2xl pro-shadow main-card-bg mb-8">
+
+        <section id="menuPage" class="page-section p-4 text-center">
+            <h2 class="text-3xl font-bold text-gray-700 mb-6 border-b-2 border-indigo-400 pb-2">
+                เลือกการดำเนินการ
+            </h2>
+            <p class="text-lg text-gray-600 mb-8">
+                คุณต้องการให้ AI ช่วยในเรื่องใดวันนี้?
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-lg mx-auto">
+                <button onclick="showPage('draft')"
+                    class="flex flex-col items-center justify-center p-6 bg-green-500 hover:bg-green-600 text-white font-extrabold rounded-2xl shadow-xl transition duration-300 ease-in-out transform hover:-translate-y-1">
+                    <svg class="w-10 h-10 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                    <span class="text-xl">ร่างสัญญาใหม่</span>
+                    <span class="text-sm font-medium opacity-80 mt-1">จากเงื่อนไขที่คุณระบุ</span>
+                </button>
+                <button onclick="showPage('review')"
+                    class="flex flex-col items-center justify-center p-6 bg-orange-500 hover:bg-orange-600 text-white font-extrabold rounded-2xl shadow-xl transition duration-300 ease-in-out transform hover:-translate-y-1">
+                    <svg class="w-10 h-10 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.173a.807.807 0 00-1.09.006L17 5.75l-4.5-4.5-3.5 3.5 7.75 7.75z"></path></svg>
+                    <span class="text-xl">ตรวจสอบสัญญา</span>
+                    <span class="text-sm font-medium opacity-80 mt-1">วิเคราะห์ความเสี่ยงจากข้อความ</span>
+                </button>
+            </div>
+        </section>
+
+        <section id="draftPage" class="page-section hidden p-4">
+            <h2 class="text-3xl font-bold text-gray-700 mb-6 border-l-4 border-green-600 pl-4">
+                ร่างสัญญาใหม่
+            </h2>
+             
+            <div class="mb-6">
+                <label for="contractType" class="block text-lg font-medium text-gray-700 mb-2">
+                    1. เลือกประเภทสัญญาหลัก:
+                </label>
+                <select id="contractType" class="w-full p-3 border-2 border-green-300 rounded-xl focus:ring-4 focus:ring-green-200 focus:border-green-600 transition duration-150 ease-in-out text-base shadow-inner">
+                    <option value="ทั่วไป (General Agreement)">สัญญา/ข้อตกลงทั่วไป</option>
+                    <option value="บริการ (Service Agreement)">สัญญาบริการ</option>
+                    <option value="ซื้อขาย (Sale and Purchase Agreement)">สัญญาซื้อขาย</option>
+                    <option value="จ้างงาน (Employment Contract)">สัญญาจ้างงาน</option>
+                    <option value="เช่า/ให้เช่า (Lease/Rental Agreement)">สัญญาเช่า/ให้เช่า</option>
+                    <option value="NDA (Non-Disclosure Agreement)">สัญญาไม่เปิดเผยข้อมูล (NDA)</option>
+                    <option value="อื่นๆ (Other)">อื่นๆ (ระบุในเงื่อนไข)</option>
+                </select>
+            </div>
+
+            <p class="text-gray-600 mb-4">
+                2. ป้อนเงื่อนไขที่สำคัญเพื่อเริ่มต้นการร่างสัญญาฉบับร่าง (เช่น "สัญญาซื้อขายรถยนต์ โดยมีเงื่อนไขการผ่อนชำระ 12 งวด")
+            </p>
+            <textarea id="draftInput" rows="10" placeholder="ป้อนเงื่อนไขที่ต้องการให้ AI ร่างสัญญา..."
+                class="w-full p-4 border-2 border-green-300 rounded-xl focus:ring-4 focus:ring-green-200 focus:border-green-600 transition duration-150 ease-in-out text-base shadow-inner resize-y"></textarea>
+            
+            
+            <div class="mt-6">
+                <!-- ปุ่มเพิ่มรูปภาพ: ใช้ไอคอนรูปภาพ (Gallery Icon) เพื่อความชัดเจน --><input type="file" id="draftImageInput" accept="image/jpeg, image/png" onchange="handleImageSelect(event, 'draft')" class="hidden" multiple>
+                <label for="draftImageInput" class="file-upload-label w-full sm:w-auto flex items-center justify-center bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition duration-300 ease-in-out transform hover:scale-[1.02] active:scale-[0.98] text-center">
+                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    เพิ่มรูปภาพประกอบ (เลือกได้หลายไฟล์)
+                </label>
+                <p class="text-sm text-gray-500 mt-2">
+                    *คุณสามารถคลิกปุ่มนี้ซ้ำๆ เพื่อเพิ่มรูปภาพหลายๆ ชุดเข้าในรายการได้ หรือเลือกหลายไฟล์พร้อมกันในการเปิดครั้งเดียว
+                </p>
+                <div id="draftImagePreview" class="image-preview-container hidden mt-2"></div>
+            </div>
+
+            <button id="draftButton" onclick="processContract('draft', null)"
+                class="w-full flex items-center justify-center mt-6 bg-gradient-to-r from-green-500 to-teal-600 hover:from-green-600 hover:to-teal-700 text-white font-extrabold py-4 px-8 rounded-2xl shadow-xl transition duration-300 ease-in-out transform hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-50 tracking-wider text-lg">
+                <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                ร่างสัญญา
+            </button>
+        </section>
+
+        <section id="reviewPage" class="page-section hidden p-4">
+            <h2 class="text-3xl font-bold text-gray-700 mb-6 border-l-4 border-orange-600 pl-4">
+                ตรวจสอบสัญญา
+            </h2>
+             <p class="text-gray-600 mb-4">
+                ป้อนข้อความสัญญา หรืออัปโหลดไฟล์ (รองรับไฟล์รูปภาพ JPEG/PNG หลายไฟล์, ข้อความ TXT และ PDF (ต้องคัดลอกข้อความมาวาง))
+            </p>
+            <textarea id="reviewInput" rows="10" placeholder="วางข้อความสัญญาที่นี่เพื่อตรวจสอบความเสี่ยง..."
+                class="w-full p-4 border-2 border-orange-300 rounded-xl focus:ring-4 focus:ring-orange-200 focus:border-orange-600 transition duration-150 ease-in-out text-base shadow-inner resize-y"></textarea>
+            
+            <div class="flex flex-col sm:flex-row items-stretch gap-4 mt-6">
+                
+                <!-- ปุ่มเลือกไฟล์สัญญา: สำหรับไฟล์ทั่วไป (Text/PDF) และรูปภาพหลายไฟล์ --><input type="file" id="fileInput" accept="image/jpeg, image/png, text/plain, application/pdf" onchange="handleFileSelect(event)" class="hidden" multiple>
+                <label for="fileInput" class="file-upload-label w-full sm:w-1/3 flex items-center justify-center bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition duration-300 ease-in-out transform hover:scale-[1.02] active:scale-[0.98] text-center">
+                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                    เลือกไฟล์สัญญา
+                </label>
+                
+                <div id="fileNameDisplay" class="w-full sm:w-2/3 text-gray-700 p-3 border border-indigo-300 rounded-xl bg-white flex items-center shadow-inner">
+                    <svg class="w-5 h-5 mr-2 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    ไม่มีไฟล์ที่เลือก...
+                </div>
+            </div>
+             <p class="text-xs text-red-500/80 mt-2 italic">*หมายเหตุ: สำหรับ PDF และไฟล์ข้อความ กรุณาเลือกได้เพียง 1 ไฟล์เท่านั้น. ไฟล์รูปภาพเลือกได้หลายไฟล์.</p>
+            
+            <div id="reviewImagePreview" class="image-preview-container hidden mt-2"></div>
+
+             <button id="reviewButton" onclick="processContract('review', document.getElementById('fileInput').files[0] || null)"
+                class="w-full flex items-center justify-center mt-6 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-extrabold py-4 px-8 rounded-2xl shadow-xl transition duration-300 ease-in-out transform hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-50 tracking-wider text-lg">
+                <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.173a.807.807 0 00-1.09.006L17 5.75l-4.5-4.5-3.5 3.5 7.75 7.75z"></path></svg>
+                เริ่มตรวจสอบสัญญา
+            </button>
+        </section>
+
+        <section id="historyPage" class="page-section hidden p-4">
+             <h2 class="text-3xl font-bold text-gray-700 mb-6 border-l-4 border-indigo-600 pl-4">
+                ประวัติการใช้งาน
+            </h2>
+            <div id="historyList" class="space-y-4">
+                <p id="historyStatus" class="text-gray-500 italic p-4 bg-gray-100 rounded-lg">กำลังโหลดประวัติ...</p>
+            </div>
+        </section>
+        
+        <section id="accountPage" class="page-section hidden p-4">
+             <h2 class="text-3xl font-bold text-gray-700 mb-6 border-l-4 border-purple-600 pl-4">
+                การจัดการบัญชี
+            </h2>
+            <div id="accountContent" class="max-w-md mx-auto">
+                
+            </div>
+             <div id="authErrorDisplay" class="max-w-md mx-auto mt-4"></div>
+        </section>
+        
+        <!-- GLOBAL OUTPUT SECTION WRAPPER --><section id="outputSectionWrapper" class="border-t-2 border-gray-200 pt-6 mt-8">
+            <h2 class="text-2xl font-bold text-gray-700 mb-4 flex items-center">
+                <span id="outputTitle">ผลลัพธ์ / ข้อเสนอแนะ</span>
+                <div id="loadingIndicator" class="ml-4 hidden">
+                    <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-indigo-500"></div>
+                </div>
+            </h2>
+            <div id="outputContainer"
+                class="min-h-[250px] p-6 rounded-xl whitespace-pre-wrap text-gray-800 text-base shadow-lg transition duration-300 ease-in-out">
+                <p class="text-gray-500 italic">ผลลัพธ์จากการดำเนินการล่าสุดจะแสดงที่นี่</p>
+            </div>
+            
+            <div class="flex flex-col sm:flex-row gap-4 mt-6">
+                
+                <button id="copyButton" onclick="copyResult()"
+                        class="hidden bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-xl transition duration-150 ease-in-out transform hover:scale-[1.02] active:scale-95 disabled:opacity-50">
+                    <svg class="w-5 h-5 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5l7.536 7.536M8 5h6.343a2 2 0 011.414.586l3.657 3.657A2 2 0 0122 10.343V17a2 2 0 01-2 2h-1"></path></svg>
+                    คัดลอกผลลัพธ์
+                </button>
+                 
+                <button id="downloadButton" onclick="downloadContract()"
+                        class="hidden bg-indigo-700 hover:bg-indigo-800 text-white font-semibold py-3 px-6 rounded-xl transition duration-150 ease-in-out transform hover:scale-[1.02] active:scale-95 disabled:opacity-50">
+                    <svg class="w-5 h-5 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    ดาวน์โหลดสัญญา (.doc)
+                </button>
+            </div>
+        </section>
+
+    </main>
+    
+
+    <script type="module">
+        // Global variables for Firebase setup (Mandatory)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        
+        // Import Firebase modules
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, query, onSnapshot, deleteDoc, doc, getDoc, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Initialize Firebase and Auth
+        let app, db, auth;
+        let userId = null;
+
+        const initFirebase = async () => {
+            try {
+                if (Object.keys(firebaseConfig).length > 0) {
+                    app = initializeApp(firebaseConfig);
+                    db = getFirestore(app);
+                    auth = getAuth(app);
+                    setLogLevel('Debug'); // Enable Firestore logs
+
+                    // Initial Sign-in logic (uses custom token or anonymous for Canvas environment)
+                    if (initialAuthToken) {
+                        await signInWithCustomToken(auth, initialAuthToken);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+
+                    onAuthStateChanged(auth, (user) => {
+                        updateAuthUI(user);
+                        if (user) {
+                            userId = user.uid;
+                            console.log("Firebase initialized and user signed in:", userId);
+                            // Only load history when a stable, non-null userId is confirmed
+                            loadContractHistory(); 
+                        } else {
+                            userId = null;
+                            console.log("User signed out or failed to sign in.");
+                        }
+                    });
+                } else {
+                    console.error("Firebase configuration is missing. Running without Firebase features.");
+                }
+            } catch (error) {
+                console.error("Error initializing Firebase:", error);
+            }
+        };
+
+        // Initialize Firebase and set default page
+        window.onload = () => {
+             initFirebase();
+             showPage('menu'); // Start on the main menu page
+        };
+        
+        // --- End of Firebase Setup ---
+
+        const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=";
+        const API_KEY = ""; 
+
+        const outputEl = document.getElementById('outputContainer');
+        const loadingEl = document.getElementById('loadingIndicator');
+        const outputTitleEl = document.getElementById('outputTitle');
+        const copyButtonEl = document.getElementById('copyButton');
+        const downloadButtonEl = document.getElementById('downloadButton');
+        const fileNameDisplayEl = document.getElementById('fileNameDisplay');
+        const navButtons = document.querySelectorAll('.nav-btn');
+        const authErrorDisplayEl = document.getElementById('authErrorDisplay');
+        const outputSectionWrapperEl = document.getElementById('outputSectionWrapper'); 
+
+        // Image preview elements
+        const draftImageInputEl = document.getElementById('draftImageInput');
+        const draftImagePreviewEl = document.getElementById('draftImagePreview');
+        const reviewImagePreviewEl = document.getElementById('reviewImagePreview'); // For review page's file input
+
+        let lastDraftedContract = ''; // Stores the last successful draft for download
+        // Variables to store multiple image data for processing
+        let currentDraftImages = []; // Array of { base64Data, mimeType, fileName, size }
+        let currentReviewImages = []; // Array of { base64Data, mimeType, fileName, size }
+        
+        // --- Page Navigation Logic (MODIFIED) ---
+        window.showPage = function(pageId) {
+            document.querySelectorAll('.page-section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            document.getElementById(`${pageId}Page`).classList.remove('hidden');
+
+            navButtons.forEach(btn => {
+                btn.classList.remove('active-nav', 'bg-indigo-50', 'text-indigo-700');
+                if (btn.onclick.toString().includes(`showPage('${pageId}')`)) {
+                     btn.classList.add('active-nav', 'bg-indigo-50', 'text-indigo-700');
+                }
+            });
+            
+            // LOGIC TO HIDE OUTPUT SECTION ON MENU, HISTORY, AND ACCOUNT PAGES
+            if (outputSectionWrapperEl) {
+                if (pageId === 'menu' || pageId === 'history' || pageId === 'account') {
+                    outputSectionWrapperEl.classList.add('hidden');
+                } else {
+                    outputSectionWrapperEl.classList.remove('hidden');
+                }
+            }
+            
+            // Special logic for history page to ensure data is fresh
+            if (pageId === 'history' && userId) {
+                 loadContractHistory();
+            }
+            
+            // Clear file/image inputs and previews when navigating away
+            if (pageId !== 'review') {
+                removeImagePreview('review');
+            }
+            if (pageId !== 'draft') {
+                removeImagePreview('draft');
+            }
+            
+            authErrorDisplayEl.textContent = ''; // Clear auth errors on navigation
+        };
+
+        // --- Authentication Logic ---
+        const firebaseAuthErrorMap = {
+            'auth/invalid-email': 'รูปแบบอีเมลไม่ถูกต้อง',
+            'auth/weak-password': 'รหัสผ่านต้องมีความยาวอย่างน้อย 6 ตัวอักษร',
+            'auth/email-already-in-use': 'อีเมลนี้ถูกใช้ลงทะเบียนแล้ว',
+            'auth/user-not-found': 'ไม่พบผู้ใช้ด้วยอีเมลนี้',
+            'auth/wrong-password': 'รหัสผ่านไม่ถูกต้อง',
+            'auth/invalid-credential': 'อีเมลหรือรหัสผ่านไม่ถูกต้อง'
+        };
+
+        function displayAuthError(error, targetId) {
+            const code = error.code;
+            const customMessage = firebaseAuthErrorMap[code] || `เกิดข้อผิดพลาด: ${error.message}`;
+            
+            // Always display error in the global auth error area
+            authErrorDisplayEl.innerHTML = `<div class="auth-error">${customMessage}</div>`;
+
+            // If a specific input field has an associated error, highlight it (optional)
+            if (targetId) {
+                 const inputEl = document.getElementById(targetId);
+                 if (inputEl) {
+                    inputEl.classList.add('border-red-500', 'ring-red-200');
+                    setTimeout(() => {
+                        inputEl.classList.remove('border-red-500', 'ring-red-200');
+                    }, 5000);
+                 }
+            }
+        }
+        
+        window.registerUser = async function() {
+            authErrorDisplayEl.textContent = '';
+            const email = document.getElementById('registerEmail').value.trim();
+            const password = document.getElementById('registerPassword').value;
+
+            if (!email || password.length < 6) {
+                 displayAuthError({ code: 'client/validation', message: 'กรุณากรอกอีเมลและรหัสผ่าน (อย่างน้อย 6 ตัวอักษร)' });
+                 return;
+            }
+
+            try {
+                // Creates user and automatically signs them in
+                await createUserWithEmailAndPassword(auth, email, password);
+                showPage('menu'); 
+            } catch (error) {
+                displayAuthError(error);
+            }
+        };
+
+        window.loginUser = async function() {
+            authErrorDisplayEl.textContent = '';
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                 displayAuthError({ code: 'client/validation', message: 'กรุณากรอกอีเมลและรหัสผ่าน' });
+                 return;
+            }
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                showPage('menu'); 
+            } catch (error) {
+                displayAuthError(error);
+            }
+        };
+
+        window.logoutUser = async function() {
+            try {
+                await signOut(auth);
+                // After sign out, the onAuthStateChanged listener handles the UI update
+                showPage('menu');
+            } catch (error) {
+                 displayAuthError(error);
+            }
+        };
+
+        function updateAuthUI(user) {
+            const userIdDisplayEl = document.getElementById('userIdDisplay');
+            const authButton = document.getElementById('authButton');
+            const accountContent = document.getElementById('accountContent');
+
+            if (user) {
+                userId = user.uid;
+                const isAnonymous = user.isAnonymous;
+                const displayName = isAnonymous ? 'ผู้ใช้ทั่วไป (Anonymous)' : user.email;
+
+                userIdDisplayEl.textContent = `(UserID: ${userId})`;
+                authButton.innerHTML = `<svg class="w-5 h-5 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14h6m-3-3l3 3m-3-3l3 3"></path></svg>${isAnonymous ? 'เข้าสู่ระบบ' : 'บัญชีของคุณ'}`;
+                authButton.classList.remove('text-gray-700');
+                authButton.classList.add('text-indigo-600', 'font-bold');
+                
+                // Render Profile page
+                accountContent.innerHTML = renderProfilePage(displayName, isAnonymous);
+
+            } else {
+                userId = null;
+                userIdDisplayEl.textContent = '(UserID: ไม่ได้เข้าสู่ระบบ)';
+                authButton.innerHTML = `<svg class="w-5 h-5 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>เข้าสู่ระบบ/สมัคร`;
+                authButton.classList.remove('text-indigo-600', 'font-bold');
+                authButton.classList.add('text-gray-700');
+
+                // Render Login/Register choice page
+                accountContent.innerHTML = renderAuthChoicePage();
+            }
+        }
+        
+        function renderAuthChoicePage() {
+            return `
+                <div id="authChoiceContainer" class="p-6 bg-gray-50 rounded-xl shadow-inner text-center">
+                    <p class="text-gray-700 mb-4 font-semibold">คุณต้องเข้าสู่ระบบหรือลงทะเบียนเพื่อบันทึกประวัติการใช้งานอย่างถาวร</p>
+                    <div class="space-y-4">
+                        <button onclick="switchAuthMode('login')"
+                            class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-lg shadow-md transition duration-150">
+                            เข้าสู่ระบบ (Login)
+                        </button>
+                        <button onclick="switchAuthMode('register')"
+                            class="w-full bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 rounded-lg shadow-md transition duration-150">
+                            ลงทะเบียน (Sign Up)
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="authFormContainer" class="mt-6">
+                    ${renderLoginForm()}
+                </div>
+            `;
+        }
+
+        function renderLoginForm() {
+            return `
+                <div class="p-6 bg-white rounded-xl shadow-lg border border-indigo-200">
+                    <h3 class="text-2xl font-bold text-gray-700 mb-4 text-center border-b pb-2">เข้าสู่ระบบ</h3>
+                    <div class="space-y-4">
+                        <input type="email" id="loginEmail" placeholder="อีเมล" 
+                               class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-300 transition duration-150">
+                        <input type="password" id="loginPassword" placeholder="รหัสผ่าน" 
+                               class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-300 transition duration-150">
+                        <button onclick="loginUser()"
+                                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-lg transition duration-150">
+                            เข้าสู่ระบบ
+                        </button>
+                    </div>
+                    <p class="text-center mt-4 text-sm text-gray-500">
+                        ยังไม่มีบัญชี? <a href="#" onclick="switchAuthMode('register'); return false;" class="text-purple-600 font-semibold hover:text-purple-700">ลงทะเบียนที่นี่</a>
+                    </p>
+                </div>
+            `;
+        }
+        
+        function renderRegisterForm() {
+            return `
+                <div class="p-6 bg-white rounded-xl shadow-lg border border-purple-200">
+                    <h3 class="text-2xl font-bold text-gray-700 mb-4 text-center border-b pb-2">ลงทะเบียน</h3>
+                    <div class="space-y-4">
+                        <input type="email" id="registerEmail" placeholder="อีเมล" 
+                               class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-300 transition duration-150">
+                        <input type="password" id="registerPassword" placeholder="รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)" 
+                               class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-300 transition duration-150">
+                        <button onclick="registerUser()"
+                                class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 rounded-lg transition duration-150">
+                            สร้างบัญชี
+                        </button>
+                    </div>
+                    <p class="text-center mt-4 text-sm text-gray-500">
+                        มีบัญชีอยู่แล้ว? <a href="#" onclick="switchAuthMode('login'); return false;" class="text-indigo-600 font-semibold hover:text-indigo-700">เข้าสู่ระบบที่นี่</a>
+                    </p>
+                </div>
+            `;
+        }
+
+        window.switchAuthMode = function(mode) {
+             const container = document.getElementById('authFormContainer');
+             authErrorDisplayEl.textContent = ''; // Clear previous errors
+             if (container) {
+                 container.innerHTML = mode === 'login' ? renderLoginForm() : renderRegisterForm();
+             }
+        }
+        
+        function renderProfilePage(displayName, isAnonymous) {
+            return `
+                <div class="p-8 bg-white rounded-xl shadow-2xl border border-indigo-300 text-center">
+                    <svg class="w-16 h-16 mx-auto mb-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-2">${isAnonymous ? 'ยินดีต้อนรับผู้ใช้ทั่วไป' : 'ข้อมูลบัญชีของคุณ'}</h3>
+                    <p class="text-lg font-medium text-indigo-700 mb-4 break-words">${displayName}</p>
+                    
+                    <div class="mt-6 border-t pt-4 text-left">
+                        <p class="text-sm text-gray-600"><strong>สถานะ:</strong> ${isAnonymous ? 'ผู้ใช้ทั่วไป (Anonymous)' : 'ลงทะเบียนด้วยอีเมล/รหัสผ่าน'}</p>
+                        <p class="text-sm text-gray-600"><strong>User ID (UID):</strong> ${userId}</p>
+                        <p class="text-xs text-red-500 mt-2">
+                            การออกจากระบบจะทำให้คุณเข้าสู่โหมดผู้ใช้ทั่วไป (Anonymous) ชั่วคราว และประวัติที่บันทึกไว้จะผูกกับบัญชีเดิมของคุณ
+                        </p>
+                    </div>
+
+                    <button onclick="logoutUser()"
+                        class="w-full mt-6 bg-red-500 hover:bg-red-600 text-white font-bold py-3 rounded-lg shadow-md transition duration-150 transform hover:scale-[1.01]">
+                        ออกจากระบบ
+                    </button>
+                </div>
+            `;
+        }
+
+        // --- Utility Functions ---
+
+        function setLoading(isLoading) {
+            const draftButton = document.getElementById('draftButton');
+            const reviewButton = document.getElementById('reviewButton');
+            
+            if (isLoading) {
+                loadingEl.classList.remove('hidden');
+                if(draftButton) draftButton.disabled = true;
+                if(reviewButton) reviewButton.disabled = true;
+                outputEl.innerHTML = '<p class="text-gray-500 italic">...กำลังดำเนินการ (ขั้นตอนนี้อาจใช้เวลาสักครู่)...</p>';
+                copyButtonEl.classList.add('hidden');
+                downloadButtonEl.classList.add('hidden');
+            } else {
+                loadingEl.classList.add('hidden');
+                if(draftButton) draftButton.disabled = false;
+                if(reviewButton) reviewButton.disabled = false;
+            }
+        }
+
+        /**
+         * Converts a File object to a Base64 string.
+         */
+        const toBase64 = file => new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            // Also store size for duplicate checking
+            reader.onload = () => resolve({ base64Data: reader.result.split(',')[1], size: file.size }); 
+            reader.onerror = error => reject(error);
+        });
+
+        /**
+         * Cleans and formats Markdown to simple HTML for display.
+         */
+        function formatMarkdownToHtml(markdown) {
+            // Use stronger colors for review headers for better visual separation
+            markdown = markdown.replace(/^### (.*)$/gm, '<h3 class="text-xl font-semibold mt-4 mb-2 text-red-700 border-l-2 border-red-500 pl-2">$1</h3>');
+            markdown = markdown.replace(/^## (.*)$/gm, '<h2 class="text-2xl font-bold mt-6 mb-3 text-orange-700 border-l-2 border-orange-500 pl-2">$1</h2>');
+            markdown = markdown.replace(/^# (.*)$/gm, '<h1 class="text-3xl font-extrabold mt-8 mb-4 text-blue-700 border-b-2 border-blue-200 pb-1">$1</h1>');
+            
+            // Replace bold text
+            markdown = markdown.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            
+            // Handle lists (simple)
+            markdown = markdown.replace(/^\* (.*)$/gm, '<li class="ml-4 list-disc">${1}</li>');
+            markdown = markdown.replace(/^- (.*)$/gm, '<li class="ml-4 list-disc">${1}</li>');
+            
+            // Replace double newlines with paragraph tags
+            let html = markdown.replace(/\n\n/g, '</p><p class="mb-2">');
+            html = html.replace(/\n/g, '<br>');
+
+            // Wrap the whole content in a paragraph tag if not already wrapped
+            if (!html.startsWith('<p') && !html.startsWith('<h') && !html.startsWith('<li') && !html.startsWith('<strong>')) {
+                html = '<p class="mb-2">' + html + '</p>';
+            }
+
+            return html;
+        }
+
+
+        // --- File Handling ---
+
+        /**
+         * Renders the image previews based on the current state array.
+         */
+        function renderImagePreviews(mode) {
+            const previewContainer = mode === 'draft' ? draftImagePreviewEl : reviewImagePreviewEl;
+            const imagesState = mode === 'draft' ? currentDraftImages : currentReviewImages;
+            
+            previewContainer.innerHTML = '';
+            
+            if (imagesState.length > 0) {
+                let html = '';
+                imagesState.forEach((img, index) => {
+                    // Use a small-size data URI for preview
+                    const dataUrl = `data:${img.mimeType};base64,${img.base64Data}`;
+                    
+                    html += `
+                        <div class="flex items-center p-2 bg-white rounded-lg shadow-md w-full border border-gray-200">
+                            <img src="${dataUrl}" alt="Image Preview" class="w-10 h-10 object-contain rounded-md mr-3 border border-gray-300">
+                            <span class="text-sm text-gray-700 truncate flex-grow">${img.fileName} (${(img.size / 1024).toFixed(0)} KB)</span>
+                            <button onclick="removeSpecificImage(${index}, '${mode}')" 
+                                    class="ml-2 flex-shrink-0 bg-red-500 hover:bg-red-600 text-white w-5 h-5 rounded-full text-xs font-bold transition flex items-center justify-center">
+                                X
+                            </button>
+                        </div>
+                    `;
+                });
+                // Display all previews inside a dashed border container
+                previewContainer.innerHTML = `<div class="p-3 border-2 border-dashed border-indigo-300 rounded-xl space-y-2 bg-indigo-50">${html}</div>`;
+                previewContainer.classList.remove('hidden');
+            } else {
+                previewContainer.classList.add('hidden');
+            }
+        }
+        
+        /**
+         * Removes a specific image from the state array and re-renders the previews.
+         */
+        window.removeSpecificImage = function(index, mode) {
+            const imagesState = mode === 'draft' ? currentDraftImages : currentReviewImages;
+            
+            if (index >= 0 && index < imagesState.length) {
+                imagesState.splice(index, 1);
+            }
+            
+            // Rerender the previews
+            renderImagePreviews(mode);
+            
+            // If all images are removed, clear the file input elements too
+            if (imagesState.length === 0) {
+                const inputEl = mode === 'draft' ? draftImageInputEl : document.getElementById('fileInput');
+                if (inputEl) inputEl.value = '';
+                if (mode !== 'draft') {
+                    fileNameDisplayEl.innerHTML = `<svg class="w-5 h-5 mr-2 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>ไม่มีไฟล์ที่เลือก...`;
+                }
+            }
+        };
+
+        /**
+         * Clears all image data and UI for a specific mode.
+         */
+        window.removeImagePreview = function(mode) {
+            const imagesState = mode === 'draft' ? currentDraftImages : currentReviewImages;
+            imagesState.length = 0; // Clear the array
+            renderImagePreviews(mode); // Rerender (which hides the container)
+            
+            // Also clear the file input elements
+            const inputEl = mode === 'draft' ? draftImageInputEl : document.getElementById('fileInput');
+            if (inputEl) inputEl.value = '';
+            
+            // Specific to Review mode's primary file display
+            if (mode !== 'draft') {
+                document.getElementById('reviewInput').value = ''; // Ensure text input is clear too
+                fileNameDisplayEl.innerHTML = `<svg class="w-5 h-5 mr-2 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>ไม่มีไฟล์ที่เลือก...`;
+            }
+        };
+
+        /**
+         * Handles image selection for the Draft page (supports cumulative multiple files).
+         */
+        window.handleImageSelect = async function(event, mode) {
+            const files = Array.from(event.target.files);
+            const imagesState = mode === 'draft' ? currentDraftImages : currentReviewImages;
+            
+            // Note: We DO NOT clear imagesState.length = 0; here to allow cumulative uploads.
+            
+            for (const file of files) {
+                if (file.type.startsWith('image/')) {
+                    // Check if file with same name and size is already present to avoid duplicates
+                    const isDuplicate = imagesState.some(existing => 
+                        existing.fileName === file.name && existing.size === file.size
+                    );
+                    
+                    if (isDuplicate) {
+                         console.warn(`Duplicate file skipped: ${file.name}`);
+                         continue;
+                    }
+
+                    try {
+                        const { base64Data, size } = await toBase64(file);
+                        imagesState.push({ base64Data, mimeType: file.type, fileName: file.name, size: size });
+                    } catch (error) {
+                        console.error("Error converting file to base64:", file.name, error);
+                    }
+                }
+            }
+            
+            // CRITICAL FIX: Clear the input value so the 'change' event fires again when the user selects new files.
+            event.target.value = '';
+            
+            renderImagePreviews(mode);
+        };
+
+
+        /**
+         * Handles file selection for the Review page (supports multiple images or single text/pdf).
+         */
+        window.handleFileSelect = async function(event) {
+            const files = Array.from(event.target.files);
+            const reviewInputEl = document.getElementById('reviewInput');
+            
+            // Always clear any previous state and input field in Review mode (replacing old selection)
+            currentReviewImages.length = 0; 
+            reviewInputEl.value = ''; 
+            
+            if (files.length === 0) {
+                 removeImagePreview('review');
+                 return;
+            }
+            
+            // --- MULTIPLE FILES CHECK (Must be ALL images, and we REPLACE the selection) ---
+            if (files.length > 1) {
+                const allImages = files.every(file => file.type.startsWith('image/'));
+                
+                if (allImages) {
+                    // Process multiple images
+                    for (const file of files) {
+                        const { base64Data, size } = await toBase64(file);
+                        currentReviewImages.push({ base64Data, mimeType: file.type, fileName: file.name, size: size });
+                    }
+                    fileNameDisplayEl.innerHTML = `<svg class="w-5 h-5 mr-2 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>เลือก ${files.length} รูปภาพ`;
+                    renderImagePreviews('review');
+                } else {
+                     // Mixed files or multiple non-images
+                     event.target.value = ''; // Clear input
+                     fileNameDisplayEl.innerHTML = `<span class="text-red-500">รองรับเพียงหลายไฟล์ที่เป็นรูปภาพเท่านั้น, กรุณาเลือกไฟล์เดียวสำหรับข้อความ/PDF</span>`;
+                     reviewImagePreviewEl.classList.add('hidden');
+                }
+                return;
+            }
+
+            // --- SINGLE FILE ---
+            const file = files[0];
+            const sizeInKb = (file.size / 1024).toFixed(2);
+            fileNameDisplayEl.innerHTML = `<svg class="w-5 h-5 mr-2 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>${file.name} (${sizeInKb} KB)`;
+
+            if (file.type.startsWith('image/')) {
+                // Single image file
+                const { base64Data, size } = await toBase64(file);
+                currentReviewImages.push({ base64Data, mimeType: file.type, fileName: file.name, size: size });
+                renderImagePreviews('review');
+            } 
+            else if (file.type === 'text/plain' || file.name.endsWith('.txt')) {
+                // Text file
+                try {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                         reviewInputEl.value = e.target.result;
+                    };
+                    reader.onerror = function() {
+                         reviewInputEl.value = '';
+                         fileNameDisplayEl.innerHTML = `<span class="text-red-500">ข้อผิดพลาดในการอ่านไฟล์</span>`;
+                    };
+                    reader.readAsText(file);
+                } catch (error) {
+                    reviewInputEl.value = '';
+                    fileNameDisplayEl.innerHTML = `<span class="text-red-500">ข้อผิดพลาดในการอ่านไฟล์</span>`;
+                }
+                reviewImagePreviewEl.classList.add('hidden'); // Ensure image preview is hidden
+            }
+            else if (file.type === 'application/pdf' || file.name.endsWith('.pdf')) {
+                // PDF file
+                reviewInputEl.value = ''; // Clear input if PDF
+                fileNameDisplayEl.innerHTML = `<span class="text-red-500">ไฟล์ PDF ไม่รองรับการประมวลผลโดยตรง (คัดลอกข้อความมาวางแทน)</span>`;
+                reviewImagePreviewEl.classList.add('hidden');
+            }
+            else {
+                // Other unsupported formats
+                reviewInputEl.value = ''; 
+                fileNameDisplayEl.innerHTML = `<span class="text-red-500">รูปแบบไฟล์ไม่รองรับ</span>`;
+                reviewImagePreviewEl.classList.add('hidden');
+            }
+        }
+
+
+        // --- Firebase History Functions ---
+
+        async function saveContractHistory(mode, content, query, hasImage = false) {
+            if (!db || !userId) {
+                console.error("Firestore or User ID not available. Cannot save history.");
+                return;
+            }
+
+            const collectionPath = `artifacts/${appId}/users/${userId}/contract_history`;
+            
+            const queryForTitle = query.substring(0, 50).trim() + (query.length > 50 ? '...' : '');
+            const summary = content.substring(0, 150) + (content.length > 150 ? '...' : '');
+
+            const data = {
+                mode: mode,
+                query: query,
+                content: content,
+                timestamp: new Date().getTime(),
+                summary: summary,
+                title: mode === 'draft' ? `ร่างสัญญา: ${queryForTitle}` : `ตรวจสอบสัญญา: ${queryForTitle}`,
+                hasImage: hasImage // Indicate if an image was used
+            };
+
+            try {
+                await addDoc(collection(db, collectionPath), data);
+                console.log("Contract history saved successfully.");
+            } catch (e) {
+                console.error("Error adding document to history: ", e);
+            }
+        }
+
+        function loadContractHistory() {
+            if (!db || !userId) {
+                return;
+            }
+
+            const historyListEl = document.getElementById('historyList');
+            const collectionPath = `artifacts/${appId}/users/${userId}/contract_history`;
+            
+            historyListEl.innerHTML = '<p id="historyStatus" class="text-gray-500 italic p-4 bg-gray-100 rounded-lg">กำลังโหลดประวัติ...</p>';
+
+            const q = query(collection(db, collectionPath));
+            
+            onSnapshot(q, (querySnapshot) => {
+                const historyItems = [];
+                querySnapshot.forEach((doc) => {
+                    historyItems.push({ id: doc.id, ...doc.data() });
+                });
+                
+                // Sort client-side by timestamp descending
+                historyItems.sort((a, b) => b.timestamp - a.timestamp); 
+
+                renderHistory(historyItems);
+            }, (error) => {
+                console.error("Error listening to history snapshot:", error);
+                historyListEl.innerHTML = '<p id="historyStatus" class="text-red-500 italic p-4 bg-gray-100 rounded-lg">เกิดข้อผิดพลาดในการโหลดประวัติการใช้งาน</p>';
+            });
+        }
+
+        function renderHistory(items) {
+            const historyListEl = document.getElementById('historyList');
+            if (items.length === 0) {
+                historyListEl.innerHTML = '<p id="historyStatus" class="text-gray-500 italic p-4 bg-gray-100 rounded-lg">คุณยังไม่มีประวัติการใช้งาน AI สัญญา</p>';
+                return;
+            }
+
+            let html = '';
+            items.forEach(item => {
+                const date = new Date(item.timestamp).toLocaleString('th-TH', { 
+                    year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' 
+                });
+                const modeLabel = item.mode === 'draft' ? 'ร่างสัญญา' : 'ตรวจสอบ';
+                const colorClass = item.mode === 'draft' ? 'bg-green-100 text-green-800 border-green-300' : 'bg-orange-100 text-orange-800 border-orange-300';
+                // Check if hasImage is true (boolean)
+                const imageIndicator = item.hasImage ? '<svg class="w-4 h-4 text-blue-500 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>' : '';
+
+
+                html += `
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-white rounded-xl shadow-md transition duration-200 hover:shadow-lg border ${colorClass}">
+                        <div class="flex-grow min-w-0 pr-4 mb-2 sm:mb-0">
+                            <div class="flex items-center">
+                                <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${item.mode === 'draft' ? 'bg-green-600' : 'bg-orange-600'} text-white">${modeLabel}</span>
+                                ${imageIndicator}
+                            </div>
+                            <p class="text-base font-medium text-gray-800 truncate mt-1">${item.title}</p>
+                            <p class="text-sm text-gray-500">${date}</p>
+                        </div>
+                        <div class="flex space-x-2 flex-shrink-0 w-full sm:w-auto">
+                            <button onclick="viewHistoryItem('${item.id}', '${item.mode}')" 
+                                class="w-1/2 sm:w-auto bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-medium py-2 px-4 rounded-lg transition duration-150 transform hover:scale-105">
+                                ดู
+                            </button>
+                            <button onclick="deleteHistoryItem('${item.id}')" 
+                                class="w-1/2 sm:w-auto bg-red-500 hover:bg-red-600 text-white text-sm font-medium py-2 px-4 rounded-lg transition duration-150 transform hover:scale-105">
+                                ลบ
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            historyListEl.innerHTML = html;
+        }
+
+        window.viewHistoryItem = async function(docId, mode) {
+            if (!db || !userId) {
+                console.error("Firestore or User ID not available.");
+                return;
+            }
+            
+            setLoading(true);
+            const outputEl = document.getElementById('outputContainer');
+            const outputTitleEl = document.getElementById('outputTitle');
+            const outputSectionWrapperEl = document.getElementById('outputSectionWrapper'); 
+
+            // IMPORTANT: Ensure the output section is visible when viewing an item
+            if (outputSectionWrapperEl) {
+                outputSectionWrapperEl.classList.remove('hidden');
+            }
+
+            try {
+                const collectionPath = `artifacts/${appId}/users/${userId}/contract_history`;
+                const docRef = doc(db, collectionPath, docId);
+                const docSnap = await getDoc(docRef); 
+
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    
+                    outputTitleEl.textContent = `${mode === 'draft' ? 'สัญญาฉบับร่าง' : 'ผลการตรวจสอบ'} (จากประวัติ)`;
+                    
+                    if (mode === 'draft') {
+                        // For drafts, display raw text and enable download
+                        outputEl.textContent = data.content;
+                        lastDraftedContract = data.content;
+                        downloadButtonEl.classList.remove('hidden');
+                    } else {
+                        // For reviews, display formatted HTML and disable download
+                        outputEl.innerHTML = formatMarkdownToHtml(data.content);
+                        downloadButtonEl.classList.add('hidden');
+                    }
+                    copyButtonEl.classList.remove('hidden');
+                    
+                    // Scroll to output section
+                    outputEl.scrollIntoView({ behavior: 'smooth' });
+
+                } else {
+                    outputEl.innerHTML = '<p class="text-red-500">ไม่พบเอกสารในประวัติ</p>';
+                }
+            } catch (error) {
+                console.error("Error viewing document:", error);
+                outputEl.innerHTML = `<p class="text-red-600">เกิดข้อผิดพลาดในการดึงข้อมูล: ${error.message}</p>`;
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        window.deleteHistoryItem = async function(docId) {
+             if (!db || !userId) {
+                console.error("Firestore or User ID not available. Cannot delete.");
+                return;
+            }
+            
+            console.log("Attempting to delete document: ", docId);
+            
+            try {
+                const collectionPath = `artifacts/${appId}/users/${userId}/contract_history`;
+                await deleteDoc(doc(db, collectionPath, docId));
+                console.log("Document successfully deleted!");
+            } catch (error) {
+                console.error("Error removing document: ", error);
+            }
+        }
+
+        // --- AI API Call (handles array of images) ---
+
+        async function callGeminiAPI(userQuery, systemPrompt, imageDatas = []) {
+            const parts = [];
+            
+            // 1. Add the text prompt
+            parts.push({ text: userQuery });
+            
+            // 2. Add image data if provided (for multimodal)
+            imageDatas.forEach(imageData => {
+                parts.push({
+                    inlineData: {
+                        mimeType: imageData.mimeType,
+                        data: imageData.base64Data
+                    }
+                });
+            });
+
+            const payload = {
+                contents: [{ parts: parts }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+            };
+
+            const maxRetries = 5;
+            for (let attempt = 0; attempt < maxRetries; attempt++) {
+                try {
+                    const response = await fetch(API_URL + API_KEY, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        if (response.status === 429 && attempt < maxRetries - 1) {
+                            const delay = Math.pow(2, attempt) * 1000 + Math.random() * 1000;
+                            console.warn(`Rate limit hit. Retrying in ${delay}ms... (Attempt ${attempt + 1})`);
+                            await new Promise(resolve => setTimeout(resolve, delay));
+                            continue;
+                        }
+                        throw new Error(`HTTP error! Status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                    if (!text) {
+                        // Check for safety filter reasons
+                        const safetyReason = result.candidates?.[0]?.finishReason;
+                        if (safetyReason === 'SAFETY') {
+                             throw new Error("เนื้อหาถูกบล็อกโดยตัวกรองความปลอดภัยของ AI โปรดตรวจสอบว่าเงื่อนไขที่ป้อนไม่ขัดต่อหลักการ");
+                        }
+                        throw new Error("ได้รับคำตอบที่ว่างเปล่าจาก AI (Non-safety issue).");
+                    }
+
+                    return text;
+
+                } catch (error) {
+                    console.error("API Call Error:", error);
+                    if (error.message.includes("SAFETY")) {
+                        throw error; // Re-throw safety error immediately
+                    }
+                    if (attempt === maxRetries - 1) {
+                        throw new Error(`ไม่สามารถเชื่อมต่อกับบริการ AI ได้ (Max retries reached). ${error.message}`);
+                    }
+                }
+            }
+        }
+
+
+        // --- Main Processing Logic ---
+
+        window.processContract = async function(mode, file) {
+            
+            let finalInput = '';
+            let systemPrompt = ''; 
+            let userQuery = '';   
+            let titleText = '';   
+            
+            // Determine image source based on mode
+            const sourceImages = mode === 'draft' ? currentDraftImages : currentReviewImages;
+            
+            // Prepare image payload for the API
+            const imagePayload = sourceImages.map(img => ({
+                base64Data: img.base64Data,
+                mimeType: img.mimeType
+            }));
+            const hasImageForHistory = imagePayload.length > 0;
+            
+            const reviewInputEl = document.getElementById('reviewInput');
+
+
+            if (mode === 'draft') {
+                const draftInputEl = document.getElementById('draftInput');
+                const contractTypeEl = document.getElementById('contractType');
+                const selectedType = contractTypeEl ? contractTypeEl.value : 'ทั่วไป (General Agreement)'; 
+                
+                finalInput = draftInputEl.value.trim();
+                
+                if (!finalInput && imagePayload.length === 0) { // Require text OR image
+                    outputEl.innerHTML = '<p class="text-red-500">กรุณาป้อนเงื่อนไข หรือเพิ่มรูปภาพประกอบอย่างน้อย 1 ไฟล์เพื่อร่างสัญญา!</p>';
+                    outputTitleEl.textContent = 'ข้อผิดพลาด';
+                    setLoading(false); 
+                    return;
+                }
+                
+                titleText = 'ร่างสัญญาใหม่ (ฉบับร่างโดย AI)';
+                systemPrompt = `คุณคือทนายความผู้เชี่ยวชาญด้านกฎหมายสัญญา หน้าที่ของคุณคือร่างสัญญาที่ครอบคลุมและถูกต้องตามกฎหมายโดยอิงจากเงื่อนไขที่ผู้ใช้ให้มา และเน้นเป็นสัญญาประเภท "${selectedType}" หากมีรูปภาพประกอบหลายรูป โปรดนำข้อมูลจากรูปภาพทั้งหมดมาพิจารณาร่วมกับข้อความ เพื่อร่างสัญญาที่สมบูรณ์ที่สุด ผลลัพธ์ต้องเป็นข้อความสัญญาทั้งหมดเท่านั้น ไม่ต้องมีคำอธิบายหรือบทนำใดๆ ใช้ภาษาทางกฎหมายที่เป็นทางการและเหมาะสมกับกฎหมายไทย โดยขึ้นต้นด้วย "สัญญา${selectedType.split(' ')[0]}ฉบับนี้" และไม่ควรใช้เครื่องหมาย Markdown เช่น ** หรือ # ในตัวสัญญาเอง`;
+                
+                userQuery = `กรุณาร่างสัญญาประเภท "${selectedType}" โดยอิงจากเงื่อนไขต่อไปนี้: ${finalInput}`;
+                if (hasImageForHistory) {
+                    userQuery += ` (และข้อมูลจากรูปภาพประกอบจำนวน ${imagePayload.length} ไฟล์)`;
+                }
+
+
+            } else if (mode === 'review') {
+                finalInput = reviewInputEl.value.trim();
+
+                if (!finalInput && imagePayload.length === 0) { // Require text OR image
+                    outputEl.innerHTML = '<p class="text-red-500">กรุณาป้อนข้อความสัญญา หรืออัปโหลดไฟล์/รูปภาพอย่างน้อย 1 ไฟล์ เพื่อทำการตรวจสอบ!</p>';
+                    outputTitleEl.textContent = 'ข้อผิดพลาด';
+                    setLoading(false);
+                    return;
+                }
+                
+                // If there's text input AND image, mention both.
+                if (finalInput.length > 0 && imagePayload.length > 0) {
+                     userQuery = `โปรดตรวจสอบสัญญาที่ป้อนในกล่องข้อความ และใช้รูปภาพประกอบจำนวน ${imagePayload.length} ไฟล์นี้ เพื่อตรวจสอบความสอดคล้องหรือข้อมูลเพิ่มเติม`;
+                } else if (imagePayload.length > 0) {
+                     userQuery = `กรุณาอ่านและตรวจสอบข้อความสัญญาจากรูปภาพประกอบจำนวน ${imagePayload.length} ไฟล์นี้ โดยละเอียดและให้ข้อเสนอแนะในรูปแบบที่กำหนด`;
+                } else {
+                     userQuery = `โปรดตรวจสอบสัญญาต่อไปนี้: \n\n${finalInput}`;
+                }
+
+                titleText = 'ผลการตรวจสอบสัญญาและข้อเสนอแนะ';
+                systemPrompt = `คุณคือผู้เชี่ยวชาญด้านการตรวจสอบสัญญาที่มีความพิถีพิถัน หน้าที่ของคุณคือวิเคราะห์ข้อความสัญญาที่ให้มาอย่างละเอียดถี่ถ้วน 
+                หากมีการป้อนข้อมูลเป็นข้อความและรูปภาพหลายรูปพร้อมกัน โปรดพิจารณาทั้งหมดเพื่อการวิเคราะห์ที่ครอบคลุม
+                
+                ผลลัพธ์ที่ได้ต้องอยู่ในรูปแบบ Markdown พร้อมหัวข้อที่ชัดเจนเพื่อระบุ:
+                1. **ความเสี่ยง/ข้อบกพร่อง**: ระบุความเสี่ยงทางกฎหมายที่อาจเกิดขึ้น ข้อความที่คลุมเครือ หรือความไม่ยุติธรรม
+                2. **ข้อกำหนดที่ขาดหายไป**: แนะนำข้อกำหนดสำคัญที่ควรเพิ่ม (เช่น การชดใช้ค่าเสียหาย, กฎหมายที่ใช้บังคับ, การระงับข้อพิพาท)
+                3. **การปรับปรุงความชัดเจน**: แนะนำการปรับปรุงข้อความเพื่อให้ชัดเจนและรัดกุมยิ่งขึ้น
+                
+                โปรดให้ข้อเสนอแนะที่สร้างสรรค์และเป็นประโยชน์ และใช้ภาษาไทยที่เป็นทางการ`;
+                
+                
+            }
+
+            setLoading(true);
+            // Ensure output section is visible before processing starts
+            if (outputSectionWrapperEl) {
+                outputSectionWrapperEl.classList.remove('hidden');
+            }
+
+
+            if (!titleText) { 
+                outputEl.innerHTML = '<p class="text-red-500">เกิดข้อผิดพลาดภายใน: ไม่สามารถกำหนดโหมดการทำงานได้</p>';
+                setLoading(false);
+                return;
+            }
+
+            outputTitleEl.textContent = titleText;
+
+            try {
+                // Pass the array of image datas to Gemini API
+                const resultText = await callGeminiAPI(userQuery, systemPrompt, imagePayload); 
+                
+                // --- Save History ---
+                const historyQuery = finalInput || (imagePayload.length > 0 ? `อัปโหลดรูปภาพ ${imagePayload.length} ไฟล์` : 'ไม่มีข้อมูล');
+                await saveContractHistory(mode, resultText, historyQuery, hasImageForHistory);
+                
+                if (mode === 'draft') {
+                    lastDraftedContract = resultText;
+                    outputEl.textContent = resultText; 
+                    downloadButtonEl.classList.remove('hidden');
+                    copyButtonEl.classList.remove('hidden');
+                } else {
+                    outputEl.innerHTML = formatMarkdownToHtml(resultText);
+                    downloadButtonEl.classList.add('hidden'); 
+                    copyButtonEl.classList.remove('hidden');
+                }
+                
+                // Navigate back to the page that initiated the action
+                showPage(mode === 'draft' ? 'draft' : 'review');
+                outputEl.scrollIntoView({ behavior: 'smooth' });
+
+            } catch (error) {
+                outputEl.innerHTML = `<p class="text-red-600 font-semibold">เกิดข้อผิดพลาดในการเรียกใช้ AI:</p><p>${error.message}</p>`;
+                copyButtonEl.classList.add('hidden');
+                downloadButtonEl.classList.add('hidden');
+            } finally {
+                setLoading(false);
+                // Clear image state and UI after processing
+                if (mode === 'draft') {
+                    currentDraftImages.length = 0;
+                    removeImagePreview('draft');
+                } else {
+                    currentReviewImages.length = 0;
+                    removeImagePreview('review');
+                }
+            }
+        }
+
+        // --- Output Actions ---
+        
+        window.copyResult = function() {
+            const textToCopy = outputEl.textContent; 
+            const textarea = document.createElement('textarea');
+            textarea.value = textToCopy;
+            document.body.appendChild(textarea);
+            textarea.select();
+            
+            try {
+                document.execCommand('copy');
+                copyButtonEl.textContent = 'คัดลอกสำเร็จ!';
+                setTimeout(() => { copyButtonEl.textContent = 'คัดลอกผลลัพธ์'; }, 2000);
+            } catch (err) {
+                console.error('Failed to copy text', err);
+                copyButtonEl.textContent = 'คัดลอกไม่สำเร็จ';
+            }
+            document.body.removeChild(textarea);
+        };
+        
+        window.downloadContract = function() {
+            if (!lastDraftedContract) {
+                outputEl.innerHTML = '<p class="text-red-500">ไม่พบสัญญาที่ร่างไว้เพื่อดาวน์โหลด</p>';
+                return;
+            }
+
+            const blob = new Blob([lastDraftedContract], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'ร่างสัญญา_AI.doc'; 
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            downloadButtonEl.textContent = 'ดาวน์โหลดสำเร็จ!';
+            setTimeout(() => { downloadButtonEl.textContent = 'ดาวน์โหลดสัญญา (.doc)'; }, 3000);
+        };
+
+    </script>
+</body>
+</html>
